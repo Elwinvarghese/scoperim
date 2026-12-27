@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+easm_history.db
+easm_history.db-*
+reports/
+logs/
+scope.txt
+exclude.txt

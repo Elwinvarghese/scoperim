@@ -1,0 +1,68 @@
+# ---------------------------------------------------------------------------
+# EASM Automation Configuration
+# All rates and timeouts are conservative by default. Only scan assets that are
+# explicitly listed in scope.txt and not matched by exclude.txt.
+# ---------------------------------------------------------------------------
+
+# Paths are relative to the directory containing main.py unless absolute.
+scope_file: scope.txt
+exclude_file: exclude.txt
+database_path: easm_history.db
+reports_dir: reports
+audit_log: logs/audit.jsonl
+log_file: logs/easm.log
+log_level: INFO
+
+# Executable names (resolved with shutil.which) or absolute paths to binaries.
+binaries:
+  subfinder: subfinder
+  masscan: masscan
+  nmap: nmap
+  httpx: httpx
+
+limits:
+  # Conservative packet rate for masscan (packets/second). Never set high on
+  # networks you do not own or have explicit written authorization to test.
+  masscan_rate: 500
+  # Hard subprocess timeouts in seconds (prevents hung external binaries).
+  subfinder_timeout: 600
+  masscan_timeout: 900
+  nmap_timeout: 900
+  httpx_timeout: 600
+  # DNS resolution settings (passive phase).
+  dns_timeout: 3.0
+  dns_lifetime: 5.0
+  dns_workers: 8
+  dns_resolvers:
+    - 1.1.1.1
+    - 8.8.8.8
+  # Caps to avoid accidental runaway scans.
+  max_scope_ips: 4096
+  max_discovered_hosts: 5000
+  max_ports_per_host: 100
+
+scan:
+  # TCP port specification passed to masscan -p (adjust to your authorization).
+  masscan_ports: "1-1000"
+  # Ports always considered web-capable when selecting httpx targets, in
+  # addition to any port nmap identifies as http / https / http-alt etc.
+  web_ports:
+    - 80
+    - 443
+    - 8080
+    - 8443
+    - 8000
+    - 8888
+  # httpx per-request and concurrency limits (passed as CLI flags).
+  httpx_timeout_seconds: 10
+  httpx_concurrency: 20
+
+safety:
+  # Refuse to start unless scope.txt exists and has at least one valid entry.
+  require_explicit_scope: true
+  # When IP/CIDR entries exist in scope.txt, require every resolved IP of a
+  # discovered domain to also fall inside those networks (blocks third-party
+  # CDN/hosting IPs that are outside the authorized IP range).
+  require_ip_in_scope_for_domains: true
+  # Refuse to run active scanning if any enabled binary uses an NSE script.
+  forbid_nse_scripts: true

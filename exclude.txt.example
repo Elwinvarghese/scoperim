@@ -1,0 +1,4 @@
+# Optional blocklist. Entries here always override scope.txt.
+# Supports root domains, exact subdomains, IPs, and CIDR blocks.
+legacy.example.com
+198.51.100.128/25

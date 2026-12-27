@@ -1,0 +1,8 @@
+# Authorized root domains (covers the domain and all its subdomains).
+# Example: example.com authorizes example.com and api.example.com,
+#          but NOT notexample.com.
+example.com
+
+# Authorized IP addresses / CIDR blocks (IPv4 and IPv6).
+198.51.100.0/24
+203.0.113.10
